@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Visibility Checker — Free Tool</title>
+  <meta name="description" content="Check how visible your website is to ChatGPT, Claude, Gemini and Perplexity. Free AI search visibility score." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f8f7f4;
+      --surface:  #ffffff;
+      --border:   rgba(0,0,0,0.10);
+      --border-md:rgba(0,0,0,0.18);
+      --text:     #18181b;
+      --muted:    #6b7280;
+      --hint:     #9ca3af;
+      --blue:     #1D4ED8;
+      --blue-lt:  #E6F1FB;
+      --blue-dk:  #0C447C;
+      --green:    #1D9E75;
+      --green-lt: #E1F5EE;
+      --green-dk: #085041;
+      --amber:    #BA7517;
+      --amber-lt: #FAEEDA;
+      --amber-dk: #633806;
+      --red:      #E24B4A;
+      --red-lt:   #FCEBEB;
+      --red-dk:   #A32D2D;
+      --radius:   12px;
+      --radius-sm:8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .nav-pro {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue-lt);
+      color: var(--blue-dk);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 span { color: var(--blue); }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── AD SLOT ── */
+    .ad-slot {
+      background: var(--surface);
+      border: 0.5px dashed var(--border-md);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      text-align: center;
+      font-size: 12px;
+      color: var(--hint);
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 720px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* ── SEARCH BOX ── */
+    .search-wrap {
+      max-width: 640px;
+      margin: 2rem auto 0.5rem;
+      padding: 0 1rem;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-md);
+      border-radius: 14px;
+      padding: 6px 6px 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29,78,216,0.12);
+    }
+
+    .search-icon { color: var(--hint); font-size: 18px; flex-shrink: 0; }
+
+    input[type="url"], input[type="text"] {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      background: transparent;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    input::placeholder { color: var(--hint); }
+
+    .check-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .check-btn:hover { background: #1e40af; }
+    .check-btn:active { transform: scale(0.97); }
+    .check-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .checks-left-bar {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .checks-left-bar strong { color: var(--text); }
+
+    /* ── ERROR ── */
+    .error-box {
+      display: none;
+      background: var(--red-lt);
+      color: var(--red-dk);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 13px;
+      max-width: 640px;
+      margin: 0 auto 1rem;
+    }
+
+    .error-box.visible { display: block; }
+
+    /* ── LOADER ── */
+    .loader {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .loader.visible { display: block; }
+
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loader-msg { font-size: 14px; color: var(--muted); margin-bottom: 1rem; }
+
+    .loader-steps { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+    .step {
+      font-size: 12px;
+      color: var(--hint);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step.done  { color: var(--green); }
+    .step.active{ color: var(--text); font-weight: 500; }
+
+    /* ── RESULTS ── */
+    .results { display: none; max-width: 720px; margin: 0 auto; padding: 0 1rem 3rem; }
+    .results.visible { display: block; }
+
+    .score-hero {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .score-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .verdict-pill {
+      display: inline-block;
+      padding: 4px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .score-summary {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 0.75rem;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── PLATFORM CARDS ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .p-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+    }
+
+    .p-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .p-name { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+    .p-score {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .bar-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0;
+      transition: width 1.2s ease;
+    }
+
+    .p-note { font-size: 11px; color: var(--hint); line-height: 1.4; }
+
+    /* ── PLATFORM DETAIL ── */
+    .p-detail-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .p-detail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .p-detail-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .p-detail-score {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    /* ── RECOMMENDATIONS ── */
+    .recs-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .recs-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .rec-item:last-child { border-bottom: none; }
+
+    .rec-icon {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .rec-text { font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .rec-text strong { color: var(--text); font-weight: 500; }
+
+    /* ── PRO BANNER ── */
+    .pro-banner {
+      background: var(--blue);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .pro-text h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .pro-text p { font-size: 12px; color: rgba(255,255,255,0.75); }
+
+    .pro-btn {
+      background: #fff;
+      color: var(--blue);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 20px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .pro-btn:hover { opacity: 0.9; }
+
+    /* ── LIMIT REACHED ── */
+    .limit-box {
+      display: none;
+      background: var(--amber-lt);
+      border: 1px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .limit-box.visible { display: block; }
+    .limit-box h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--amber-dk); margin-bottom: 4px; }
+    .limit-box p  { font-size: 13px; color: var(--amber); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 12px;
+      color: var(--hint);
+      border-top: 0.5px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="/">🔍 AIVisibility</a>
+  <button class="nav-pro" onclick="alert('Pro plan coming soon!')">⚡ Go Pro</button>
+</nav>
+
+<!-- TOP AD SLOT -->
+<div style="max-width:720px;margin:1.5rem auto 0;padding:0 1rem;">
+  <div class="ad-slot">
+    📢 Advertisement · Replace this with Google AdSense code
+  </div>
+</div>
+
+<div class="hero">
+  <div class="badge">✦ Free Tool</div>
+  <h1>Check Your <span>AI Visibility</span><br>Score Instantly</h1>
+  <p class="subtitle">See how visible your website is to ChatGPT, Claude, Gemini & Perplexity — and get actionable tips to rank higher in AI search.</p>
+</div>
+
+<div class="search-wrap">
+  <div class="search-box">
+    <span class="search-icon">🌐</span>
+    <input type="url" id="url-input" placeholder="https://yourwebsite.com" autocomplete="off" />
+    <button class="check-btn" id="check-btn" onclick="startCheck()">Check Now →</button>
+  </div>
+  <p class="disclaimer" id="checks-disclaimer">Free · No signup required · 2 checks per day</p>
+  <div class="limit-box" id="limit-box">
+    <h3>⏰ Daily Limit Reached</h3>
+    <p>You've used your 2 free checks for today. Come back tomorrow — or upgrade to Pro for unlimited checks.</p>
+  </div>
+</div>
+
+<div class="error-box" id="error-box">Please enter a valid URL (e.g. https://example.com)</div>
+
+<!-- LOADER -->
+<div class="loader" id="loader">
+  <div class="spinner"></div>
+  <p class="loader-msg" id="loader-msg">Analysing your website...</p>
+  <div class="loader-steps" id="loader-steps"></div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+
+  <div class="score-hero">
+    <p class="score-label">Overall AI Visibility Score</p>
+    <div class="score-number" id="overall-score">—</div>
+    <div><span class="verdict-pill" id="verdict">—</span></div>
+    <p class="score-summary" id="summary-text"></p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview', this)">Overview</button>
+    <button class="tab" onclick="switchTab('platforms', this)">By Platform</button>
+    <button class="tab" onclick="switchTab('recs', this)">Recommendations</button>
+  </div>
+
+  <div class="tab-content active" id="tab-overview">
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <div class="tab-content" id="tab-platforms">
+    <div id="platform-detail"></div>
+  </div>
+
+  <div class="tab-content" id="tab-recs">
+    <div class="recs-card">
+      <p class="recs-title">💡 Improvement Recommendations</p>
+      <div id="rec-list"></div>
+    </div>
+  </div>
+
+  <!-- MID AD SLOT -->
+  <div class="ad-slot" style="margin-top:0.5rem;">
+    📢 Advertisement · Replace with Google AdSense code
+  </div>
+
+  <div class="pro-banner">
+    <div class="pro-text">
+      <h3>🚀 Unlock Pro Reports</h3>
+      <p>Competitor comparison · Historical tracking · AI citation monitoring · PDF export · Unlimited checks</p>
+    </div>
+    <button class="pro-btn" onclick="alert('Pro plan coming soon! Enter your email to get notified.')">Get Pro →</button>
+  </div>
+
+</div>
+
+<footer>
+  &copy; 2025 AIVisibility · Free AI Search Visibility Tool ·
+  <a href="mailto:hello@yoursite.com" style="color:var(--hint)">Contact</a>
+</footer>
+
+<script>
+const PLATFORMS = [
+  { id:'chatgpt',    name:'ChatGPT',    color:'#1D9E75' },
+  { id:'claude',     name:'Claude',     color:'#378ADD' },
+  { id:'gemini',     name:'Gemini',     color:'#D85A30' },
+  { id:'perplexity', name:'Perplexity', color:'#7F77DD' },
+];
+
+const STEPS = [
+  'Fetching website metadata...',
+  'Checking schema markup...',
+  'Analysing content structure...',
+  'Querying AI platform signals...',
+  'Computing visibility scores...',
+];
+
+const REC_STYLE = {
+  High:   { bg:'#FCEBEB', color:'#A32D2D', icon:'⚠️' },
+  Medium: { bg:'#FAEEDA', color:'#633806', icon:'ℹ️' },
+  Low:    { bg:'#EAF3DE', color:'#3B6D11', icon:'💡' },
+};
+
+function scoreColor(s) {
+  return s >= 70 ? '#1D9E75' : s >= 40 ? '#BA7517' : '#E24B4A';
+}
+
+function scoreBg(s) {
+  return s >= 70 ? '#E1F5EE' : s >= 40 ? '#FAEEDA' : '#FCEBEB';
+}
+
+function scoreFg(s) {
+  return s >= 70 ? '#085041' : s >= 40 ? '#633806' : '#A32D2D';
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function isValidUrl(url) {
+  try { const u = new URL(url); return u.protocol === 'https:' || u.protocol === 'http:'; }
+  catch { return false; }
+}
+
+async function startCheck() {
+  const input = document.getElementById('url-input');
+  const errBox = document.getElementById('error-box');
+  const limitBox = document.getElementById('limit-box');
+  let url = input.value.trim();
+  if (!url.startsWith('http')) url = 'https://' + url;
+  if (!isValidUrl(url)) { errBox.classList.add('visible'); return; }
+  errBox.classList.remove('visible');
+  limitBox.classList.remove('visible');
+
+  document.getElementById('check-btn').disabled = true;
+  document.getElementById('loader').classList.add('visible');
+  document.getElementById('results').classList.remove('visible');
+
+  const stepsEl = document.getElementById('loader-steps');
+  stepsEl.innerHTML = STEPS.map(s => `<div class="step">⬜ ${s}</div>`).join('');
+  const stepEls = stepsEl.querySelectorAll('.step');
+
+  for (let i = 0; i < stepEls.length; i++) {
+    stepEls[i].classList.add('active');
+    stepEls[i].innerHTML = `⏳ ${STEPS[i]}`;
+    document.getElementById('loader-msg').textContent = STEPS[i];
+    await new Promise(r => setTimeout(r, 800 + Math.random() * 400));
+    stepEls[i].classList.remove('active');
+    stepEls[i].classList.add('done');
+    stepEls[i].innerHTML = `✅ ${STEPS[i]}`;
+  }
+
+  try {
+    const resp = await fetch('/api/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+
+    const data = await resp.json();
+
+    if (resp.status === 429) {
+      document.getElementById('loader').classList.remove('visible');
+      document.getElementById('check-btn').disabled = false;
+      limitBox.classList.add('visible');
+      return;
+    }
+
+    if (!resp.ok) throw new Error(data.error || 'Unknown error');
+
+    renderResults(data, new URL(url).hostname);
+
+    if (typeof data.checksLeft === 'number') {
+      document.getElementById('checks-disclaimer').textContent =
+        data.checksLeft === 0
+          ? '⚠️ You have used all your free checks for today.'
+          : `✅ ${data.checksLeft} free check${data.checksLeft > 1 ? 's' : ''} remaining today`;
+    }
+
+  } catch (e) {
+    document.getElementById('loader').classList.remove('visible');
+    document.getElementById('check-btn').disabled = false;
+    errBox.textContent = 'Analysis failed: ' + e.message;
+    errBox.classList.add('visible');
+  }
+}
+
+function renderResults(data, domain) {
+  document.getElementById('loader').classList.remove('visible');
+  document.getElementById('check-btn').disabled = false;
+
+  const score = data.overall;
+  document.getElementById('overall-score').textContent = score + '/100';
+  document.getElementById('overall-score').style.color = scoreColor(score);
+
+  const verdictEl = document.getElementById('verdict');
+  verdictEl.textContent = data.verdict;
+  verdictEl.style.background = scoreBg(score);
+  verdictEl.style.color = scoreFg(score);
+
+  document.getElementById('summary-text').textContent = '🌐 ' + domain + ' · ' + (data.summary || '');
+
+  // Overview cards
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = '';
+  PLATFORMS.forEach(p => {
+    const pd = data.platforms[p.id];
+    if (!pd) return;
+    const s = pd.score;
+    grid.innerHTML += `
+      <div class="p-card">
+        <div class="p-card-top">
+          <div class="dot" style="background:${p.color}"></div>
+          <span class="p-name">${p.name}</span>
+        </div>
+        <div class="p-score" style="color:${scoreColor(s)}">${s}<span style="font-size:14px;color:var(--hint)">/100</span></div>
+        <div class="bar-track"><div class="bar-fill" style="background:${scoreColor(s)}" data-w="${s}%"></div></div>
+        <p class="p-note">${pd.status} · ${pd.note}</p>
+      </div>`;
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(el => el.style.width = el.dataset.w);
+  }, 80);
+
+  // Platform detail
+  const detail = document.getElementById('platform-detail');
+  detail.innerHTML = '';
+  PLATFORMS.forEach(p => {
+    const pd = data.platforms[p.id];
+    if (!pd) return;
+    const s = pd.score;
+    detail.innerHTML += `
+      <div class="p-detail-card">
+        <div class="p-detail-top">
+          <div class="p-detail-name"><div class="dot" style="background:${p.color};width:10px;height:10px"></div>${p.name}</div>
+          <div class="p-detail-score" style="color:${scoreColor(s)}">${s}/100</div>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${s}%;background:${scoreColor(s)}"></div></div>
+        <p style="font-size:13px;color:var(--muted);margin-top:8px">${pd.note}</p>
+        <span class="status-pill" style="background:${scoreBg(s)};color:${scoreFg(s)}">${pd.status}</span>
+      </div>`;
+  });
+
+  // Recommendations
+  const recList = document.getElementById('rec-list');
+  recList.innerHTML = '';
+  (data.recommendations || []).forEach(r => {
+    const style = REC_STYLE[r.priority] || REC_STYLE.Low;
+    recList.innerHTML += `
+      <div class="rec-item">
+        <div class="rec-icon" style="background:${style.bg}">${style.icon}</div>
+        <div class="rec-text"><strong>${r.title}</strong><br>${r.detail}</div>
+      </div>`;
+  });
+
+  document.getElementById('results').classList.add('visible');
+}
+
+document.getElementById('url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startCheck();
+});
+</script>
+
+</body>
+</html>
